@@ -1,0 +1,1858 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Who wants to be a conditionalirie?</title>
+  <style>
+    :root{
+      --bg0:#050b1d;
+      --bg1:#07122e;
+      --card:#0b1b44cc;
+      --card2:#0b1b44;
+      --ink:#eaf0ff;
+      --muted:#a9b7e6;
+      --accent:#66a6ff;
+      --accent2:#8b5cf6;
+      --good:#2dd4bf;
+      --bad:#fb7185;
+      --warn:#fbbf24;
+      --line:#1b2f6a;
+      --shadow: 0 18px 45px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background:
+        radial-gradient(1200px 700px at 20% 15%, rgba(102,166,255,.20), transparent 55%),
+        radial-gradient(1000px 600px at 85% 20%, rgba(139,92,246,.16), transparent 50%),
+        radial-gradient(900px 800px at 55% 95%, rgba(45,212,191,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      color:var(--ink);
+      overflow-x:hidden;
+    }
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:20px 16px 40px;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .logo{
+      width:46px;height:46px;border-radius:14px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.22), transparent 55%),
+        linear-gradient(135deg, rgba(102,166,255,.95), rgba(139,92,246,.95));
+      box-shadow: 0 10px 25px rgba(102,166,255,.18);
+      position:relative;
+    }
+    .logo::after{
+      content:"?";
+      position:absolute; inset:0;
+      display:grid; place-items:center;
+      font-weight:900;
+      color:#07122e;
+      text-shadow:none;
+      font-size:26px;
+      opacity:.95;
+    }
+    h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+      line-height:1.1;
+    }
+    .sub{
+      margin:2px 0 0;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .pillRow{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
+    .pill{
+      padding:8px 10px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:999px;
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:999px;
+      background:var(--accent);
+      box-shadow:0 0 0 3px rgba(102,166,255,.12);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.35fr .85fr;
+      gap:14px;
+      align-items:start;
+    }
+    @media (max-width: 920px){
+      .grid{ grid-template-columns:1fr; }
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .cardInner{ padding:16px; }
+    .cardTitle{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      padding:14px 16px;
+      border-bottom:1px solid rgba(255,255,255,.09);
+      background: rgba(0,0,0,.12);
+    }
+    .cardTitle strong{ font-size:14px; }
+    .tiny{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    .stat{
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.16);
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .stat .label{ font-size:12px; color:var(--muted);}
+    .stat .value{ font-size:18px; font-weight:800; letter-spacing:.3px; }
+
+    .bar{
+      height:10px;
+      background: rgba(255,255,255,.07);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:999px;
+      overflow:hidden;
+      position:relative;
+    }
+    .bar > i{
+      display:block;
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(102,166,255,.95), rgba(139,92,246,.95));
+      border-radius:999px;
+      transition: width .35s ease;
+    }
+
+    .question{
+      font-size:16px;
+      line-height:1.45;
+      margin:12px 0 12px;
+    }
+    .question small{
+      display:block;
+      color:var(--muted);
+      font-size:12px;
+      margin-top:6px;
+    }
+
+    .choices{
+      display:grid;
+      gap:10px;
+      margin-top:10px;
+    }
+    .btn{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color:var(--ink);
+      border-radius:16px;
+      padding:12px 12px;
+      text-align:left;
+      cursor:pointer;
+      transition: transform .06s ease, background .18s ease, border-color .18s ease;
+      user-select:none;
+      position:relative;
+      overflow:hidden;
+    }
+    .btn:hover{ background: rgba(255,255,255,.06); border-color: rgba(102,166,255,.35); }
+    .btn:active{ transform: scale(.99); }
+    .btn[disabled]{ opacity:.45; cursor:not-allowed; }
+    .btn .tag{
+      display:inline-grid; place-items:center;
+      width:24px; height:24px;
+      border-radius:8px;
+      margin-right:10px;
+      font-weight:900;
+      background: rgba(102,166,255,.16);
+      border:1px solid rgba(102,166,255,.25);
+      color: #dbe7ff;
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .primary, .ghost, .danger{
+      cursor:pointer;
+      border-radius:14px;
+      padding:10px 12px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(102,166,255,.16);
+      color:var(--ink);
+      font-weight:700;
+      transition: transform .06s ease, background .18s ease;
+      user-select:none;
+    }
+    .ghost{
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+    }
+    .danger{
+      background: rgba(251,113,133,.14);
+      border-color: rgba(251,113,133,.25);
+    }
+    .primary:hover{ background: rgba(102,166,255,.22); }
+    .ghost:hover{ background: rgba(255,255,255,.07); color: var(--ink); }
+    .danger:hover{ background: rgba(251,113,133,.18); }
+
+    .lifelines{
+      display:grid;
+      gap:10px;
+      margin-top:10px;
+    }
+    .lifeBtn{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.16);
+      cursor:pointer;
+      user-select:none;
+      transition: background .18s ease, border-color .18s ease;
+    }
+    .lifeBtn:hover{ background: rgba(255,255,255,.06); border-color: rgba(139,92,246,.35); }
+    .lifeBtn[disabled]{ opacity:.40; cursor:not-allowed; }
+    .lifeBtn b{ font-size:13px; }
+    .lifeBtn span{ color:var(--muted); font-size:12px; }
+    .lifeIcon{
+      width:28px;height:28px;border-radius:12px;
+      display:grid; place-items:center;
+      background: rgba(139,92,246,.16);
+      border:1px solid rgba(139,92,246,.25);
+      font-weight:900;
+    }
+
+    .hud{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px; flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .lives{
+      display:flex; align-items:center; gap:6px;
+      color:var(--muted);
+      font-size:12px;
+    }
+    .heart{
+      width:18px;height:18px;
+      display:inline-block;
+      transform: translateY(2px);
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), transparent 55%),
+                  linear-gradient(135deg, rgba(251,113,133,.95), rgba(244,63,94,.85));
+      clip-path: path("M9 16s-7-4.5-7-9.4C2 3.5 4.1 2 6.2 2c1.4 0 2.7.7 3.4 1.8C10.3 2.7 11.6 2 13 2c2.1 0 4.2 1.5 4.2 4.6C17.2 11.5 10 16 10 16H9z");
+      opacity:.95;
+    }
+    .timerBox{
+      display:flex; align-items:center; gap:10px;
+      padding:8px 10px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.16);
+    }
+    .ring{
+      width:34px;height:34px;border-radius:50%;
+      background:
+        conic-gradient(var(--warn) 0deg, rgba(255,255,255,.12) 0deg);
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .ring i{
+      width:26px;height:26px;border-radius:50%;
+      background: rgba(0,0,0,.30);
+      display:grid; place-items:center;
+      font-style:normal;
+      font-weight:900;
+      font-size:12px;
+      color:var(--ink);
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:18px;
+      transform:translateX(-50%);
+      background: rgba(0,0,0,.70);
+      border:1px solid rgba(255,255,255,.14);
+      color:var(--ink);
+      padding:10px 12px;
+      border-radius:14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.45);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .25s ease, transform .25s ease;
+      max-width: min(820px, calc(100% - 24px));
+      font-size:13px;
+      line-height:1.35;
+      z-index:50;
+    }
+    .toast.show{
+      opacity:1;
+      transform:translateX(-50%) translateY(-6px);
+    }
+
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.70);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:60;
+    }
+    .overlay.show{ display:flex; }
+    .modal{
+      width:min(860px, 100%);
+      border-radius: 20px;
+      border:1px solid rgba(255,255,255,.14);
+      background:
+        radial-gradient(900px 500px at 20% 10%, rgba(102,166,255,.16), transparent 55%),
+        radial-gradient(700px 500px at 85% 20%, rgba(139,92,246,.14), transparent 55%),
+        rgba(7,18,46,.92);
+      box-shadow: 0 30px 90px rgba(0,0,0,.55);
+      overflow:hidden;
+    }
+    .modalHead{
+      padding:14px 16px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      background: rgba(0,0,0,.18);
+    }
+    .modalHead strong{ font-size:14px; }
+    .modalBody{ padding:14px 16px; color: var(--ink); }
+    .modalBody p{ margin: 8px 0; color: var(--muted); }
+    .modalBody ul{ margin: 10px 0 0 18px; color: var(--muted); }
+    .modalBody li{ margin: 6px 0; }
+    .closeX{
+      border:none; background: rgba(255,255,255,.06);
+      color: var(--ink);
+      border-radius:12px;
+      padding:8px 10px;
+      cursor:pointer;
+    }
+    .closeX:hover{ background: rgba(255,255,255,.09); }
+
+    .poll{
+      display:grid;
+      gap:10px;
+      margin-top:10px;
+    }
+    .pollRow{
+      display:grid;
+      grid-template-columns: 32px 1fr 48px;
+      align-items:center;
+      gap:10px;
+      padding:10px 10px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.16);
+    }
+    .pollRow .letter{
+      font-weight:900;
+      width:28px; height:28px;
+      border-radius:10px;
+      display:grid; place-items:center;
+      background: rgba(102,166,255,.14);
+      border:1px solid rgba(102,166,255,.20);
+    }
+    .pollRow .meter{
+      height:10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.08);
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .pollRow .meter > i{
+      display:block; height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(45,212,191,.90), rgba(102,166,255,.95));
+      border-radius:999px;
+      transition: width .45s ease;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New";
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      padding: 2px 6px;
+      border-radius:8px;
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .leaderboard{
+      margin-top:10px;
+      border-top:1px dashed rgba(255,255,255,.12);
+      padding-top:10px;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.14);
+    }
+    th,td{
+      padding:10px 10px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      text-align:left;
+      font-size:12px;
+      color:var(--muted);
+    }
+    th{ color: var(--ink); font-size:12px; background: rgba(255,255,255,.04); }
+    tr:last-child td{ border-bottom:none; }
+    .badge{
+      display:inline-block;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(102,166,255,.12);
+      color: #dbe7ff;
+      font-weight:800;
+      font-size:11px;
+    }
+    .glow{
+      position:absolute; inset:-2px;
+      background: radial-gradient(500px 250px at 30% 0%, rgba(102,166,255,.18), transparent 60%);
+      pointer-events:none;
+      opacity:.65;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Who wants to be a conditionalirie?</h1>
+          <div class="sub">C1 conditionals + advanced grammar: inversion, clefts, modals, hedging, participles, relatives, narrative shifts.</div>
+        </div>
+      </div>
+      <div class="pillRow">
+        <div class="pill"><span class="dot"></span><span><b id="musicState">Jazz: off</b> <span class="tiny">(click Start)</span></span></div>
+        <div class="pill"><span class="dot" style="background:var(--good)"></span><span>+10 per correct</span></div>
+        <div class="pill"><span class="dot" style="background:var(--warn)"></span><span>60s timer</span></div>
+        <div class="pill"><span class="dot" style="background:var(--bad)"></span><span>2 lives / round</span></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- MAIN GAME -->
+      <section class="card">
+        <div class="glow"></div>
+        <div class="cardTitle">
+          <div>
+            <strong id="roundTitle">Round 1 of 12 — Zero conditionals</strong>
+            <div class="tiny" id="roundSub">10 questions this round • All unique</div>
+          </div>
+          <div class="tiny">
+            <span class="badge" id="progressBadge">Q 1 / 10</span>
+            &nbsp;•&nbsp;
+            <span class="badge" id="scoreBadge">Score: 0</span>
+          </div>
+        </div>
+
+        <div class="cardInner">
+          <div class="hud">
+            <div class="lives" title="Lives reset to 2 every round">
+              Lives:
+              <span id="hearts"></span>
+              <span id="livesText" class="tiny"></span>
+            </div>
+
+            <div class="timerBox" title="You have 60 seconds per question">
+              <div class="ring" id="ring"><i id="tLeft">60</i></div>
+              <div>
+                <div style="font-weight:800; font-size:12px;">Timer</div>
+                <div class="tiny"><span class="kbd">Space</span> pauses (after start)</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div class="tiny">Round progress</div>
+            <div class="bar" aria-label="round progress bar"><i id="roundBar"></i></div>
+          </div>
+
+          <div class="question" id="qText">
+            Click <b>Start</b> to begin. The “public” is unusually literate today.
+            <small id="qMeta"></small>
+          </div>
+
+          <div class="choices" id="choices"></div>
+
+          <div class="controls">
+            <button class="primary" id="startBtn">Start</button>
+            <button class="ghost" id="pauseBtn" disabled>Pause</button>
+            <button class="danger" id="restartBtn">Restart</button>
+            <button class="ghost" id="howBtn">Instructions</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SIDE PANEL -->
+      <aside class="card">
+        <div class="cardTitle">
+          <strong>Lifelines (4 total for the whole game)</strong>
+          <span class="tiny">Use wisely. They don’t stack.</span>
+        </div>
+        <div class="cardInner">
+          <div class="lifelines">
+            <button class="lifeBtn" id="life5050" disabled>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="lifeIcon">½</div>
+                <div>
+                  <b>50:50</b>
+                  <div class="tiny">Remove 2 wrong options</div>
+                </div>
+              </div>
+              <span id="life5050Tag">unused</span>
+            </button>
+
+            <button class="lifeBtn" id="lifeSwap" disabled>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="lifeIcon">↻</div>
+                <div>
+                  <b>Change question</b>
+                  <div class="tiny">Swap for a fresh one (same round)</div>
+                </div>
+              </div>
+              <span id="lifeSwapTag">unused</span>
+            </button>
+
+            <button class="lifeBtn" id="lifePublic" disabled>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="lifeIcon">👥</div>
+                <div>
+                  <b>Ask the public</b>
+                  <div class="tiny">Simulated poll (usually smart 😭)</div>
+                </div>
+              </div>
+              <span id="lifePublicTag">unused</span>
+            </button>
+
+            <button class="lifeBtn" id="lifeFriend" disabled>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="lifeIcon">📞</div>
+                <div>
+                  <b>Call a friend</b>
+                  <div class="tiny">70% correct • 30% confidently wrong</div>
+                </div>
+              </div>
+              <span id="lifeFriendTag">unused</span>
+            </button>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="label">Overall progress</div>
+              <div class="value" id="overallProg">0 / 120</div>
+              <div class="bar"><i id="overallBar"></i></div>
+            </div>
+            <div class="stat">
+              <div class="label">Best score (device)</div>
+              <div class="value" id="bestScore">0</div>
+              <div class="tiny">stored in local leaderboard</div>
+            </div>
+          </div>
+
+          <div class="leaderboard">
+            <div class="row">
+              <div><strong style="font-size:13px;">Leaderboard</strong> <span class="tiny">(top 10)</span></div>
+              <button class="ghost" id="clearBoardBtn" title="Clears local leaderboard">Clear</button>
+            </div>
+            <div style="margin-top:10px;">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Name</th><th>Score</th><th>Date</th></tr>
+                </thead>
+                <tbody id="boardBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- OVERLAY / MODALS -->
+  <div class="overlay" id="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modalHead">
+        <strong id="modalTitle">Instructions</strong>
+        <button class="closeX" id="closeModal">Close</button>
+      </div>
+      <div class="modalBody" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  /***********************
+   * GAME SPECS (locked)
+   ***********************/
+  const ROUNDS = 12;
+  const Q_PER_ROUND = 10;
+  const TOTAL_Q = ROUNDS * Q_PER_ROUND; // 120
+  const LIVES_PER_ROUND = 2;
+  const SCORE_PER_CORRECT = 10;
+  const TIME_PER_Q = 60; // seconds
+  const LIFELINES = ["5050", "swap", "public", "friend"];
+
+  const ROUND_TOPICS = [
+    "Zero conditionals",
+    "First conditionals",
+    "Second conditionals",
+    "Third conditionals",
+    "Mixed conditionals",
+    "Inversion (emphasis)",
+    "Cleft sentences",
+    "Advanced modals (past speculation)",
+    "Participle clauses",
+    "Hedging & stance",
+    "Complex relatives",
+    "Narrative tense shifts"
+  ];
+
+  /***********************
+   * DOM
+   ***********************/
+  const el = (id) => document.getElementById(id);
+
+  const roundTitle = el("roundTitle");
+  const roundSub = el("roundSub");
+  const progressBadge = el("progressBadge");
+  const scoreBadge = el("scoreBadge");
+
+  const qText = el("qText");
+  const qMeta = el("qMeta");
+  const choicesBox = el("choices");
+
+  const startBtn = el("startBtn");
+  const pauseBtn = el("pauseBtn");
+  const restartBtn = el("restartBtn");
+  const howBtn = el("howBtn");
+
+  const hearts = el("hearts");
+  const livesText = el("livesText");
+
+  const tLeft = el("tLeft");
+  const ring = el("ring");
+
+  const roundBar = el("roundBar");
+  const overallProg = el("overallProg");
+  const overallBar = el("overallBar");
+  const bestScoreEl = el("bestScore");
+
+  const overlay = el("overlay");
+  const modalTitle = el("modalTitle");
+  const modalBody = el("modalBody");
+  const closeModal = el("closeModal");
+
+  const toast = el("toast");
+
+  const life5050 = el("life5050");
+  const lifeSwap = el("lifeSwap");
+  const lifePublic = el("lifePublic");
+  const lifeFriend = el("lifeFriend");
+
+  const life5050Tag = el("life5050Tag");
+  const lifeSwapTag = el("lifeSwapTag");
+  const lifePublicTag = el("lifePublicTag");
+  const lifeFriendTag = el("lifeFriendTag");
+
+  const musicState = el("musicState");
+
+  const boardBody = el("boardBody");
+  const clearBoardBtn = el("clearBoardBtn");
+
+  /***********************
+   * UTIL
+   ***********************/
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const pick = (arr) => arr[Math.floor(Math.random()*arr.length)];
+  const fmtDate = (d) => {
+    const pad = (x)=> String(x).padStart(2,"0");
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  };
+
+  function showToast(msg, ms=1800){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=> toast.classList.remove("show"), ms);
+  }
+
+  function openModal(title, html){
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    overlay.classList.add("show");
+  }
+  function closeModalFn(){ overlay.classList.remove("show"); }
+  overlay.addEventListener("click", (e)=> { if(e.target === overlay) closeModalFn(); });
+  closeModal.addEventListener("click", closeModalFn);
+
+  /***********************
+   * WEB AUDIO (music + sfx)
+   ***********************/
+  let audioCtx = null;
+  let master = null;
+  let musicGain = null;
+  let sfxGain = null;
+
+  let musicOn = false;
+  let musicNodes = [];
+  let musicStartedOnce = false;
+
+  function ensureAudio(){
+    if(audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    master = audioCtx.createGain();
+    master.gain.value = 0.85;
+    master.connect(audioCtx.destination);
+
+    musicGain = audioCtx.createGain();
+    musicGain.gain.value = 0.18;
+    musicGain.connect(master);
+
+    sfxGain = audioCtx.createGain();
+    sfxGain.gain.value = 0.50;
+    sfxGain.connect(master);
+  }
+
+  function now(){ return audioCtx ? audioCtx.currentTime : 0; }
+
+  // tiny synth voice
+  function beep({freq=440, dur=0.09, type="sine", vol=0.20, slideTo=null}={}){
+    if(!audioCtx) return;
+    const t0 = now();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t0);
+    if(slideTo){
+      o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    }
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g);
+    g.connect(sfxGain);
+    o.start(t0);
+    o.stop(t0 + dur + 0.02);
+  }
+
+  function clickSfx(){ beep({freq:620, dur:0.05, type:"triangle", vol:0.12, slideTo:520}); }
+  function correctSfx(){
+    beep({freq:523.25, dur:0.08, type:"sine", vol:0.16, slideTo:659.25});
+    setTimeout(()=> beep({freq:783.99, dur:0.10, type:"sine", vol:0.14}), 90);
+  }
+  function wrongSfx(){
+    beep({freq:220, dur:0.12, type:"square", vol:0.10, slideTo:140});
+  }
+  function lifelineSfx(){
+    beep({freq:880, dur:0.06, type:"triangle", vol:0.14, slideTo:990});
+    setTimeout(()=> beep({freq:740, dur:0.06, type:"triangle", vol:0.10}), 70);
+  }
+
+  // Jazz-ish loop: simple chord pad + soft "ride" clicks
+  function startMusic(){
+    ensureAudio();
+    if(musicOn) return;
+    musicOn = true;
+    musicState.textContent = "Jazz: on";
+    musicStartedOnce = true;
+
+    // clear any old
+    stopMusic();
+
+    const t0 = now();
+
+    // pad (3 oscillators, slow attack)
+    const chordProg = [
+      [261.63, 329.63, 392.00], // Cmaj
+      [293.66, 369.99, 440.00], // Dm
+      [329.63, 415.30, 493.88], // Em
+      [349.23, 440.00, 523.25], // Fmaj
+      [392.00, 493.88, 587.33], // G
+      [293.66, 369.99, 440.00], // Dm
+      [261.63, 329.63, 392.00], // Cmaj
+      [220.00, 277.18, 329.63], // Am
+    ];
+    const step = 2.0; // seconds per chord
+    const padGain = audioCtx.createGain();
+    padGain.gain.value = 0.0;
+    padGain.connect(musicGain);
+
+    // gentle lowpass
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 800;
+    lp.Q.value = 0.5;
+    padGain.connect(lp);
+    lp.connect(musicGain);
+
+    // fade in
+    padGain.gain.setValueAtTime(0.0001, t0);
+    padGain.gain.exponentialRampToValueAtTime(0.22, t0 + 1.2);
+
+    // create sustained osc bank
+    const oscBank = [0,1,2].map(()=> {
+      const o = audioCtx.createOscillator();
+      o.type = "sine";
+      const g = audioCtx.createGain();
+      g.gain.value = 0.0;
+      o.connect(g);
+      g.connect(padGain);
+      o.start(t0);
+      return {o,g};
+    });
+
+    // schedule chord changes
+    for(let i=0;i<64;i++){
+      const chord = chordProg[i % chordProg.length];
+      const ts = t0 + i*step;
+      oscBank.forEach((v, idx)=>{
+        v.o.frequency.setValueAtTime(chord[idx], ts);
+        v.g.gain.setValueAtTime(0.0001, ts);
+        v.g.gain.exponentialRampToValueAtTime(0.18, ts + 0.15);
+        v.g.gain.exponentialRampToValueAtTime(0.0001, ts + step - 0.05);
+      });
+    }
+
+    // soft ride: noise burst with bandpass
+    const rideGain = audioCtx.createGain();
+    rideGain.gain.value = 0.0;
+    rideGain.connect(musicGain);
+    rideGain.gain.setValueAtTime(0.0001, t0);
+    rideGain.gain.exponentialRampToValueAtTime(0.15, t0 + 1.0);
+
+    const rideBP = audioCtx.createBiquadFilter();
+    rideBP.type = "bandpass";
+    rideBP.frequency.value = 6000;
+    rideBP.Q.value = 2.5;
+    rideBP.connect(rideGain);
+
+    // noise buffer
+    const noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate*1.0, audioCtx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for(let i=0;i<data.length;i++) data[i] = (Math.random()*2-1) * 0.6;
+
+    const bpm = 84;
+    const beat = 60 / bpm;
+    const pattern = [1,0,1,0, 1,0,1,0]; // light 8ths
+    for(let i=0;i<512;i++){
+      const ts = t0 + i*beat/2;
+      if(pattern[i % pattern.length] === 0) continue;
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, ts);
+      g.gain.exponentialRampToValueAtTime(0.08, ts + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, ts + 0.06);
+
+      src.connect(g);
+      g.connect(rideBP);
+      src.start(ts);
+      src.stop(ts + 0.07);
+    }
+
+    musicNodes = [padGain, lp, ...oscBank.map(x=>x.o), ...oscBank.map(x=>x.g), rideGain, rideBP];
+  }
+
+  function stopMusic(){
+    if(!audioCtx) return;
+    // best-effort: stop oscillators
+    musicNodes.forEach(n=>{
+      try{
+        if(n && typeof n.stop === "function") n.stop();
+        if(n && typeof n.disconnect === "function") n.disconnect();
+      }catch(_){}
+    });
+    musicNodes = [];
+    musicOn = false;
+    musicState.textContent = musicStartedOnce ? "Jazz: off" : "Jazz: off";
+  }
+
+  /***********************
+   * QUESTION BANK (120 unique)
+   ***********************/
+  // NOTE: correct option will be shuffled each time question is displayed.
+  // meta: topic/skill label displayed under question.
+  const BANK = [
+    // 0 conditionals (10)
+    {r:1, t:"0 conditional", m:"General truth / rule", q:"If water ______ to 0°C, it freezes.", a:["cools","cooled","will cool","had cooled"], c:0},
+    {r:1, t:"0 conditional", m:"Instructions", q:"If the alarm ______, leave the building immediately.", a:["sounds","will sound","sounded","has sounded"], c:0},
+    {r:1, t:"0 conditional", m:"Habits", q:"If I ______ coffee after 6 p.m., I don't sleep.", a:["drink","will drink","drank","had drunk"], c:0},
+    {r:1, t:"0 conditional", m:"Scientific fact", q:"If you ______ salt to ice, it melts faster.", a:["add","added","will add","had added"], c:0},
+    {r:1, t:"0 conditional", m:"Rules", q:"If students ______ late, the teacher notes it.", a:["arrive","will arrive","arrived","had arrived"], c:0},
+    {r:1, t:"0 conditional", m:"Cause/effect", q:"If you ______ metal, it expands.", a:["heat","will heat","heated","had heated"], c:0},
+    {r:1, t:"0 conditional", m:"Routine", q:"If he ______ stressed, he goes for a run.", a:["feels","will feel","felt","had felt"], c:0},
+    {r:1, t:"0 conditional", m:"Timeless truth", q:"If the sun ______, it gets cold quickly here.", a:["sets","will set","set","had set"], c:0},
+    {r:1, t:"0 conditional", m:"Processes", q:"If the system ______, it automatically reboots.", a:["crashes","will crash","crashed","had crashed"], c:0},
+    {r:1, t:"0 conditional", m:"General rule", q:"If you ______ a match, you need focus and luck.", a:["want to win","will want to win","wanted to win","had wanted to win"], c:0},
+
+    // 1st conditionals (10)
+    {r:2, t:"1st conditional", m:"Likely future", q:"If it ______ tomorrow, we'll stay in and revise.", a:["rains","rained","had rained","would rain"], c:0},
+    {r:2, t:"1st conditional", m:"Planning", q:"If you ______ me the details, I'll handle the booking.", a:["send","sent","had sent","would send"], c:0},
+    {r:2, t:"1st conditional", m:"Promises", q:"I'll call you as soon as I ______ home.", a:["get","got","had got","would get"], c:0},
+    {r:2, t:"1st conditional", m:"Warning", q:"If you ______ that again, you'll get reported.", a:["do","did","had done","would do"], c:0},
+    {r:2, t:"1st conditional", m:"Condition + future result", q:"If she ______ early, we'll have time for questions.", a:["arrives","arrived","had arrived","would arrive"], c:0},
+    {r:2, t:"1st conditional", m:"Future in time clause", q:"When you ______ the form, press ‘Submit’.", a:["finish","finished","will finish","had finished"], c:0},
+    {r:2, t:"1st conditional", m:"Unless", q:"Unless you ______ now, you'll miss the train.", a:["leave","left","had left","would leave"], c:0},
+    {r:2, t:"1st conditional", m:"Provided that", q:"Provided that the data ______ clean, we can publish today.", a:["is","was","had been","would be"], c:0},
+    {r:2, t:"1st conditional", m:"In case", q:"Take a charger in case your phone ______ low.", a:["runs","ran","had run","would run"], c:0},
+    {r:2, t:"1st conditional", m:"Even if", q:"Even if he ______ angry, he'll still help you.", a:["gets","got","had got","would get"], c:0},
+
+    // 2nd conditionals (10)
+    {r:3, t:"2nd conditional", m:"Unreal present", q:"If I ______ more time, I'd learn another language.", a:["had","have","will have","had had"], c:0},
+    {r:3, t:"2nd conditional", m:"Advice", q:"If I ______ you, I'd apologise before it escalates.", a:["were","was","will be","had been"], c:0},
+    {r:3, t:"2nd conditional", m:"Hypothetical", q:"She'd travel more if she ______ to work weekends.", a:["didn't have","won't have","hadn't had","doesn't have"], c:0},
+    {r:3, t:"2nd conditional", m:"Preference", q:"If they ______ the budget, we'd redesign the interface.", a:["increased","increase","will increase","had increased"], c:0},
+    {r:3, t:"2nd conditional", m:"Imagined scenario", q:"If I ______ his number, I could text him now.", a:["knew","know","will know","had known"], c:0},
+    {r:3, t:"2nd conditional", m:"Possibility", q:"What would you do if you ______ a year off?", a:["took","take","will take","had taken"], c:0},
+    {r:3, t:"2nd conditional", m:"Wish-like", q:"If it ______ warmer, we'd eat outside.", a:["were","is","will be","had been"], c:0},
+    {r:3, t:"2nd conditional", m:"Polite request", q:"If you ______ a moment, could you check this?", a:["had","have","will have","had had"], c:0},
+    {r:3, t:"2nd conditional", m:"Hypothetical ability", q:"If he ______ a bit more confident, he'd speak up.", a:["were","is","will be","had been"], c:0},
+    {r:3, t:"2nd conditional", m:"Counterfactual", q:"If we ______ in a smaller city, rent would be cheaper.", a:["lived","live","will live","had lived"], c:0},
+
+    // 3rd conditionals (10)
+    {r:4, t:"3rd conditional", m:"Past regret", q:"If I ______ earlier, I wouldn't have missed the bus.", a:["had left","left","would leave","have left"], c:0},
+    {r:4, t:"3rd conditional", m:"Past counterfactual", q:"If she ______ the email, she would have replied.", a:["had seen","saw","would see","has seen"], c:0},
+    {r:4, t:"3rd conditional", m:"Blame", q:"If they ______ the instructions, this wouldn't have happened.", a:["had followed","followed","would follow","have followed"], c:0},
+    {r:4, t:"3rd conditional", m:"Missed chance", q:"We could have won if we ______ the second half.", a:["had defended","defended","would defend","have defended"], c:0},
+    {r:4, t:"3rd conditional", m:"Alternative past", q:"If he ______ me, I would have helped.", a:["had told","told","would tell","has told"], c:0},
+    {r:4, t:"3rd conditional", m:"Outcome", q:"Had you ______ earlier, you might have caught her.", a:["called","call","calling","have called"], c:0},
+    {r:4, t:"3rd conditional", m:"Counterfactual cause", q:"If the team ______ properly, injuries might have been avoided.", a:["had warmed up","warmed up","would warm up","have warmed up"], c:0},
+    {r:4, t:"3rd conditional", m:"Missed info", q:"If I ______ about the deadline, I'd have submitted.", a:["had known","knew","would know","have known"], c:0},
+    {r:4, t:"3rd conditional", m:"Past possibility", q:"If she ______ a little more patient, she might have stayed.", a:["had been","was","would be","has been"], c:0},
+    {r:4, t:"3rd conditional", m:"Narrative", q:"If the lights ______ out, we would have panicked.", a:["had gone","went","would go","have gone"], c:0},
+
+    // Mixed conditionals (10)
+    {r:5, t:"Mixed conditional", m:"Past cause → present result", q:"If I ______ harder at school, I'd have a better job now.", a:["had studied","studied","would study","have studied"], c:0},
+    {r:5, t:"Mixed conditional", m:"Past cause → present state", q:"If she ______ the offer, she wouldn't be broke now.", a:["had accepted","accepted","would accept","has accepted"], c:0},
+    {r:5, t:"Mixed conditional", m:"Present cause → past result", q:"If he ______ more careful, he wouldn't have crashed.", a:["were","is","had been","would be"], c:0},
+    {r:5, t:"Mixed conditional", m:"Present trait → past outcome", q:"If they ______ better organised, they wouldn't have missed it.", a:["were","are","had been","would be"], c:0},
+    {r:5, t:"Mixed conditional", m:"Past cause → present ability", q:"If I ______ French as a kid, I could help you now.", a:["had learned","learned","would learn","have learned"], c:0},
+    {r:5, t:"Mixed conditional", m:"Present situation → past consequence", q:"If we ______ closer, we would have come to more matches.", a:["lived","live","had lived","would live"], c:0},
+    {r:5, t:"Mixed conditional", m:"Past decision → present feeling", q:"If I ______ that message, I wouldn't feel guilty now.", a:["had sent","sent","would send","have sent"], c:0},
+    {r:5, t:"Mixed conditional", m:"Present habit → past result", q:"If she ______ so stubborn, she'd have apologised yesterday.", a:["weren't","isn't","hadn't been","wouldn't be"], c:0},
+    {r:5, t:"Mixed conditional", m:"Past event → present state", q:"If the meeting ______ earlier, we'd be finished by now.", a:["had started","started","would start","has started"], c:0},
+    {r:5, t:"Mixed conditional", m:"Present condition → past opportunity", q:"If I ______ more confident, I would have spoken up.", a:["were","am","had been","would be"], c:0},
+
+    // Inversion (10)
+    {r:6, t:"Inversion", m:"Negative adverbials", q:"Rarely ______ such a well-argued counterpoint.", a:["have I heard","I have heard","did I hear","I heard"], c:0},
+    {r:6, t:"Inversion", m:"Hardly…when", q:"Hardly ______ the door when it started raining.", a:["had I opened","I had opened","did I open","I opened"], c:0},
+    {r:6, t:"Inversion", m:"No sooner…than", q:"No sooner ______ the exam than my mind went blank.", a:["had I started","I had started","did I start","I started"], c:0},
+    {r:6, t:"Inversion", m:"Only after", q:"Only after the report ______ did we spot the error.", a:["had been published","was published","has been published","publishes"], c:0},
+    {r:6, t:"Inversion", m:"Seldom", q:"Seldom ______ a proposal so thoroughly.", a:["have they rejected","they have rejected","did they rejected","they rejected"], c:0},
+    {r:6, t:"Inversion", m:"Under no circumstances", q:"Under no circumstances ______ passwords in plain text.", a:["should you store","you should store","you store","should store you"], c:0},
+    {r:6, t:"Inversion", m:"Not until", q:"Not until I ______ the feedback did I understand.", a:["read","had read","have read","was reading"], c:1},
+    {r:6, t:"Inversion", m:"Little did…", q:"Little ______ that the data was corrupted.", a:["did we realise","we did realise","we realised","had we realised"], c:0},
+    {r:6, t:"Inversion", m:"Should you…", q:"Should you ______ any issues, let me know immediately.", a:["encounter","encountered","encountering","to encounter"], c:0},
+    {r:6, t:"Inversion", m:"Were I…", q:"Were I ______ again, I'd handle it differently.", a:["to choose","choose","choosing","chosen"], c:0},
+
+    // Cleft sentences (10)
+    {r:7, t:"Cleft sentence", m:"What-clause", q:"What I really ______ is a break from deadlines.", a:["need","needed","will need","had needed"], c:0},
+    {r:7, t:"Cleft sentence", m:"It was…that", q:"It was her tone that ______ everyone uncomfortable.", a:["made","make","making","had made"], c:0},
+    {r:7, t:"Cleft sentence", m:"All…was", q:"All he ______ was an apology, nothing more.", a:["wanted","wants","will want","had wanted"], c:0},
+    {r:7, t:"Cleft sentence", m:"The reason…is", q:"The reason I’m late is that the bus ______ up.", a:["didn't show","doesn't show","won't show","hadn't shown"], c:0},
+    {r:7, t:"Cleft sentence", m:"It’s not…", q:"It’s not the rules I object to; it’s the way they ______.", a:["are enforced","enforced","enforce","were enforce"], c:0},
+    {r:7, t:"Cleft sentence", m:"What…was", q:"What surprised me most ______ how calm he stayed.", a:["was","were","is","had been"], c:0},
+    {r:7, t:"Cleft sentence", m:"It’s…that", q:"It’s the context that ______ this argument persuasive.", a:["makes","made","make","had made"], c:0},
+    {r:7, t:"Cleft sentence", m:"The thing…", q:"The thing I can’t stand is people who ______ over others.", a:["talk","talked","will talk","had talked"], c:0},
+    {r:7, t:"Cleft sentence", m:"All…was", q:"All we ______ doing was trying to help.", a:["were","was","are","had"], c:0},
+    {r:7, t:"Cleft sentence", m:"What…did", q:"What she did was ______ the entire discussion.", a:["derail","derailed","derailing","to derail"], c:0},
+
+    // Advanced modals (past speculation) (10)
+    {r:8, t:"Past speculation", m:"Might have", q:"He ______ forgotten; he’s been under a lot of stress.", a:["might have","must have","should have","would have"], c:0},
+    {r:8, t:"Past speculation", m:"Must have", q:"They ______ known the risks, yet they went ahead.", a:["must have","might have","could have","needn't have"], c:0},
+    {r:8, t:"Past speculation", m:"Could have", q:"She ______ called, but her phone was dead.", a:["could have","must have","would have","should have"], c:0},
+    {r:8, t:"Past speculation", m:"Can't have", q:"He ______ seen the message; he replied immediately.", a:["can't have","might have","must have","should have"], c:0},
+    {r:8, t:"Past speculation", m:"Needn't have", q:"You ______ bought snacks; there’s plenty at home.", a:["needn't have","can't have","mustn't have","shouldn't have"], c:0},
+    {r:8, t:"Past speculation", m:"Should have", q:"We ______ checked the figures before presenting them.", a:["should have","might have","must have","could have"], c:0},
+    {r:8, t:"Past speculation", m:"Would have", q:"I ______ helped, but I didn’t know you were struggling.", a:["would have","must have","might have","can't have"], c:0},
+    {r:8, t:"Past speculation", m:"May have", q:"They ______ misread the instructions; the result is odd.", a:["may have","must have","needn't have","can't have"], c:0},
+    {r:8, t:"Past speculation", m:"Couldn’t have", q:"She ______ finished in ten minutes — it’s impossible.", a:["couldn't have","might have","should have","would have"], c:0},
+    {r:8, t:"Past speculation", m:"Ought to have", q:"You ______ told me earlier; I could’ve adjusted.", a:["ought to have","might have","must have","can't have"], c:0},
+
+    // Participle clauses (10)
+    {r:9, t:"Participle clause", m:"Reason", q:"______ the deadline, we worked through the weekend.", a:["Facing","Faced","Face","To face"], c:0},
+    {r:9, t:"Participle clause", m:"Time", q:"Having ______ the exam, she left in silence.", a:["finished","finish","finishing","to finish"], c:0},
+    {r:9, t:"Participle clause", m:"Result", q:"He slipped on the stairs, ______ his wrist.", a:["injuring","injured","injure","to injure"], c:0},
+    {r:9, t:"Participle clause", m:"Concession", q:"Though ______, he kept pushing forward.", a:["exhausted","exhausting","exhaust","to exhaust"], c:0},
+    {r:9, t:"Participle clause", m:"Condition", q:"______ properly, the device should last for years.", a:["Handled","Handling","Handle","To handle"], c:0},
+    {r:9, t:"Participle clause", m:"Explanation", q:"Not ______ what to say, she stayed quiet.", a:["knowing","know","known","to know"], c:0},
+    {r:9, t:"Participle clause", m:"Sequence", q:"______ the file, he attached it to the email.", a:["Renaming","Rename","Renamed","To rename"], c:0},
+    {r:9, t:"Participle clause", m:"Cause", q:"______ the forecast, they cancelled the hike.", a:["Having checked","Check","Checked","To check"], c:0},
+    {r:9, t:"Participle clause", m:"Reduced clause", q:"Students ______ late were asked to wait outside.", a:["arriving","arrived","arrive","to arrive"], c:0},
+    {r:9, t:"Participle clause", m:"Contrast", q:"______ hard, he still failed the interview.", a:["Working","Worked","Work","To work"], c:0},
+
+    // Hedging & stance (10)
+    {r:10, t:"Hedging", m:"Academic tone", q:"It could be ______ that the sample size is insufficient.", a:["argued","argue","arguing","to argue"], c:0},
+    {r:10, t:"Hedging", m:"Probability", q:"It seems ______ the meeting has been postponed.", a:["that","as","what","whether"], c:0},
+    {r:10, t:"Hedging", m:"Tentative claim", q:"There is some evidence ______ the policy improved outcomes.", a:["that","what","as","to"], c:0},
+    {r:10, t:"Hedging", m:"Stance", q:"From my perspective, it’s ______ that we revise the draft.", a:["advisable","advice","advise","advised"], c:0},
+    {r:10, t:"Hedging", m:"Cautious language", q:"One might ______ whether the conclusion is justified.", a:["question","questions","questioned","questioning"], c:0},
+    {r:10, t:"Hedging", m:"Formal", q:"It is ______ to note that correlation isn’t causation.", a:["worthwhile","worth","worthy","worthily"], c:0},
+    {r:10, t:"Hedging", m:"Neutral", q:"The findings appear to ______ earlier research.", a:["support","supported","supporting","to support"], c:0},
+    {r:10, t:"Hedging", m:"Academic", q:"It would seem ______ the model needs recalibration.", a:["that","what","as","whether"], c:0},
+    {r:10, t:"Hedging", m:"Careful", q:"This result may ______ by external factors.", a:["be influenced","influence","influenced","be influencing"], c:0},
+    {r:10, t:"Hedging", m:"Recommendation", q:"It might be ______ to consult the original source.", a:["prudent","prudence","prudently","pruden"], c:0},
+
+    // Complex relative clauses (10)
+    {r:11, t:"Relative clause", m:"Defining", q:"The candidate ______ portfolio impressed us got the role.", a:["whose","who","which","whom"], c:0},
+    {r:11, t:"Relative clause", m:"Non-defining", q:"My supervisor, ______ I respect deeply, challenged my argument.", a:["whom","who","which","whose"], c:0},
+    {r:11, t:"Relative clause", m:"Preposition + whom", q:"The colleague ______ I spoke was surprisingly helpful.", a:["to whom","who","which","to who"], c:0},
+    {r:11, t:"Relative clause", m:"Where", q:"This is the lab ______ the experiment was conducted.", a:["where","which","that","when"], c:0},
+    {r:11, t:"Relative clause", m:"What (free relative)", q:"I can’t believe ______ he said in the meeting.", a:["what","that","which","where"], c:0},
+    {r:11, t:"Relative clause", m:"Reduced relative", q:"The report ______ yesterday outlines the new policy.", a:["published","publishing","publish","to publish"], c:0},
+    {r:11, t:"Relative clause", m:"Possessive", q:"They hired an analyst ______ insights were unusually sharp.", a:["whose","who","which","whom"], c:0},
+    {r:11, t:"Relative clause", m:"Whichever", q:"Choose ______ option makes the argument clearer.", a:["whichever","whatever","whoever","whenever"], c:0},
+    {r:11, t:"Relative clause", m:"Complex", q:"The only person ______ advice I trust is my mentor.", a:["whose","who","which","whom"], c:0},
+    {r:11, t:"Relative clause", m:"Non-defining", q:"The proposal, ______ had been revised twice, was approved.", a:["which","that","what","who"], c:0},
+
+    // Narrative tense shifts (10)
+    {r:12, t:"Narrative tense", m:"Past perfect for earlier event", q:"By the time we arrived, the lecture ______ already started.", a:["had","has","was","is"], c:0},
+    {r:12, t:"Narrative tense", m:"Past continuous background", q:"I looked up and realised everyone ______ at me.", a:["was staring","stared","had stared","is staring"], c:0},
+    {r:12, t:"Narrative tense", m:"Past perfect", q:"She told me she ______ the message earlier.", a:["had sent","sent","has sent","was sending"], c:0},
+    {r:12, t:"Narrative tense", m:"Narrative present", q:"So there I am, and the door just ______ open.", a:["swings","swung","had swung","will swing"], c:0},
+    {r:12, t:"Narrative tense", m:"Sequence", q:"He ______ to speak, then changed his mind.", a:["was about","is about","had been about","has been about"], c:0},
+    {r:12, t:"Narrative tense", m:"Past perfect continuous", q:"We were exhausted because we ______ all night.", a:["had been working","worked","have worked","were working"], c:0},
+    {r:12, t:"Narrative tense", m:"Reported speech", q:"They claimed they ______ no idea what happened.", a:["had","have","were having","are having"], c:0},
+    {r:12, t:"Narrative tense", m:"Shift for effect", q:"I ______ my phone, and suddenly it rings.", a:["check","checked","had checked","will check"], c:0},
+    {r:12, t:"Narrative tense", m:"Earlier past", q:"After he ______ his apology, the room softened.", a:["had delivered","delivered","delivers","has delivered"], c:0},
+    {r:12, t:"Narrative tense", m:"Past + past perfect", q:"I didn’t recognise her because I ______ met her before.", a:["had never","never","have never","was never"], c:0},
+  ];
+
+  // BANK currently has 120 exactly (12 blocks × 10).
+  // We'll map by round number (1..12).
+  const byRound = new Map();
+  for(const item of BANK){
+    if(!byRound.has(item.r)) byRound.set(item.r, []);
+    byRound.get(item.r).push(item);
+  }
+  // Guard: ensure each round has 10
+  for(let r=1;r<=ROUNDS;r++){
+    if(!byRound.has(r) || byRound.get(r).length !== 10){
+      console.warn("Round", r, "has", (byRound.get(r)||[]).length, "questions. Expected 10.");
+    }
+  }
+
+  /***********************
+   * GAME STATE
+   ***********************/
+  const state = {
+    started:false,
+    paused:false,
+    gameOver:false,
+
+    round:1,
+    qIndex:0, // 0..9
+    score:0,
+    lives:LIVES_PER_ROUND,
+
+    // question objects remaining this round (shuffled)
+    roundDeck:[],
+    current:null,
+    // used across whole game to ensure uniqueness (IDs)
+    askedIds:new Set(),
+    answeredTotal:0,
+
+    // lifelines used (global)
+    lifelinesUsed: new Set(),
+
+    // per-question lifeline lockout (no stacking)
+    lifelineUsedThisQ:false,
+
+    // timer
+    t: TIME_PER_Q,
+    timerId:null,
+  };
+
+  function qId(q){ return `${q.r}::${q.q}`; }
+
+  /***********************
+   * LEADERBOARD
+   ***********************/
+  const LS_KEY = "conditionalirie_leaderboard_v1";
+  const BEST_KEY = "conditionalirie_best_v1";
+
+  function loadBoard(){
+    try{
+      return JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+    }catch{ return []; }
+  }
+  function saveBoard(rows){
+    localStorage.setItem(LS_KEY, JSON.stringify(rows));
+  }
+  function loadBest(){
+    return Number(localStorage.getItem(BEST_KEY) || 0);
+  }
+  function saveBest(n){
+    localStorage.setItem(BEST_KEY, String(n));
+  }
+  function renderBoard(){
+    const rows = loadBoard();
+    boardBody.innerHTML = "";
+    if(!rows.length){
+      boardBody.innerHTML = `<tr><td colspan="4" class="tiny">No scores yet. Go embarrass the public.</td></tr>`;
+      return;
+    }
+    rows.slice(0,10).forEach((row, i)=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${i+1}</td><td>${escapeHtml(row.name)}</td><td><b style="color:var(--ink)">${row.score}</b></td><td>${row.date}</td>`;
+      boardBody.appendChild(tr);
+    });
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+  }
+
+  clearBoardBtn.addEventListener("click", ()=>{
+    clickSfx();
+    saveBoard([]);
+    renderBoard();
+    showToast("Leaderboard cleared. Clean slate, same stress.");
+  });
+
+  /***********************
+   * UI UPDATERS
+   ***********************/
+  function setRoundHeader(){
+    const topic = ROUND_TOPICS[state.round-1] || `Round ${state.round}`;
+    roundTitle.textContent = `Round ${state.round} of ${ROUNDS} — ${topic}`;
+    roundSub.textContent = `${Q_PER_ROUND} questions this round • All unique`;
+  }
+
+  function setScore(){
+    scoreBadge.textContent = `Score: ${state.score}`;
+  }
+
+  function setProgress(){
+    progressBadge.textContent = `Q ${state.qIndex+1} / ${Q_PER_ROUND}`;
+    const pct = ((state.qIndex)/Q_PER_ROUND)*100;
+    roundBar.style.width = `${pct}%`;
+
+    overallProg.textContent = `${state.answeredTotal} / ${TOTAL_Q}`;
+    overallBar.style.width = `${(state.answeredTotal/TOTAL_Q)*100}%`;
+  }
+
+  function setLives(){
+    hearts.innerHTML = "";
+    for(let i=0;i<state.lives;i++){
+      const h = document.createElement("span");
+      h.className="heart";
+      hearts.appendChild(h);
+    }
+    livesText.textContent = `(${state.lives}/${LIVES_PER_ROUND})`;
+  }
+
+  function setTimerUI(){
+    tLeft.textContent = state.t;
+    const pct = clamp(state.t / TIME_PER_Q, 0, 1);
+    const deg = pct * 360;
+    ring.style.background = `conic-gradient(var(--warn) ${deg}deg, rgba(255,255,255,.12) 0deg)`;
+  }
+
+  function lockChoices(lock=true){
+    [...choicesBox.querySelectorAll("button")].forEach(b=> b.disabled = lock);
+  }
+
+  function setLifelineButtons(){
+    const enabled = state.started && !state.gameOver;
+
+    const used5050 = state.lifelinesUsed.has("5050");
+    const usedSwap = state.lifelinesUsed.has("swap");
+    const usedPublic = state.lifelinesUsed.has("public");
+    const usedFriend = state.lifelinesUsed.has("friend");
+
+    const lockedByNoStack = state.lifelineUsedThisQ; // no stacking per question
+
+    life5050.disabled = !enabled || used5050 || lockedByNoStack;
+    lifeSwap.disabled  = !enabled || usedSwap  || lockedByNoStack;
+    lifePublic.disabled= !enabled || usedPublic|| lockedByNoStack;
+    lifeFriend.disabled= !enabled || usedFriend|| lockedByNoStack;
+
+    life5050Tag.textContent = used5050 ? "used" : (lockedByNoStack ? "locked" : "unused");
+    lifeSwapTag.textContent  = usedSwap ? "used" : (lockedByNoStack ? "locked" : "unused");
+    lifePublicTag.textContent= usedPublic ? "used" : (lockedByNoStack ? "locked" : "unused");
+    lifeFriendTag.textContent= usedFriend ? "used" : (lockedByNoStack ? "locked" : "unused");
+  }
+
+  function setStartPauseButtons(){
+    startBtn.disabled = state.started && !state.gameOver;
+    pauseBtn.disabled = !state.started || state.gameOver;
+    pauseBtn.textContent = state.paused ? "Resume" : "Pause";
+  }
+
+  /***********************
+   * TIMER
+   ***********************/
+  function stopTimer(){
+    clearInterval(state.timerId);
+    state.timerId = null;
+  }
+
+  function startTimer(){
+    stopTimer();
+    state.t = TIME_PER_Q;
+    setTimerUI();
+    state.timerId = setInterval(()=>{
+      if(state.paused || state.gameOver) return;
+      state.t -= 1;
+      if(state.t <= 0){
+        state.t = 0;
+        setTimerUI();
+        stopTimer();
+        // time out = wrong, but do not reveal correct
+        onWrong("Time’s up. The public is judging you silently.");
+        return;
+      }
+      setTimerUI();
+    }, 1000);
+  }
+
+  function togglePause(){
+    if(!state.started || state.gameOver) return;
+    ensureAudio();
+    clickSfx();
+    state.paused = !state.paused;
+    if(state.paused){
+      showToast("Paused. Go pretend you’re 'thinking strategically'.");
+    }else{
+      showToast("Resumed. Pressure restored.");
+    }
+    setStartPauseButtons();
+    lockChoices(state.paused);
+  }
+
+  document.addEventListener("keydown", (e)=>{
+    if(e.code === "Space"){
+      if(!state.started) return;
+      e.preventDefault();
+      togglePause();
+    }
+    if(e.key === "Escape"){
+      if(overlay.classList.contains("show")) closeModalFn();
+    }
+  });
+
+  /***********************
+   * QUESTION FLOW
+   ***********************/
+  function buildRoundDeck(){
+    const deck = shuffle(byRound.get(state.round) || []);
+    state.roundDeck = deck.slice();
+  }
+
+  function nextQuestion(){
+    state.lifelineUsedThisQ = false;
+    setLifelineButtons();
+
+    if(state.qIndex >= Q_PER_ROUND){
+      // round complete
+      stopTimer();
+      lockChoices(true);
+      onRoundComplete();
+      return;
+    }
+
+    const q = state.roundDeck[state.qIndex];
+    state.current = q;
+
+    // render question
+    qText.innerHTML = escapeHtml(q.q);
+    qMeta.textContent = `${q.t} • ${q.m}`;
+
+    renderChoices(q);
+
+    setRoundHeader();
+    setProgress();
+    setLives();
+    setScore();
+
+    // reset timer
+    startTimer();
+    lockChoices(state.paused);
+
+    // enable controls
+    setLifelineButtons();
+  }
+
+  function renderChoices(q){
+    const letters = ["A","B","C","D"];
+    const idxs = [0,1,2,3];
+
+    // shuffle answer order but keep track
+    const shuffled = shuffle(idxs);
+    const correctNewIndex = shuffled.indexOf(q.c);
+
+    choicesBox.innerHTML = "";
+    shuffled.forEach((origIdx, i)=>{
+      const b = document.createElement("button");
+      b.className="btn";
+      b.dataset.letter = letters[i];
+      b.dataset.correct = (i === correctNewIndex) ? "1" : "0";
+      b.innerHTML = `<span class="tag">${letters[i]}</span>${escapeHtml(q.a[origIdx])}`;
+      b.addEventListener("click", ()=> chooseAnswer(b));
+      choicesBox.appendChild(b);
+    });
+  }
+
+  function chooseAnswer(btn){
+    if(state.paused || state.gameOver) return;
+    ensureAudio();
+    clickSfx();
+
+    lockChoices(true);
+    stopTimer();
+
+    const isCorrect = btn.dataset.correct === "1";
+    if(isCorrect){
+      onCorrect();
+    }else{
+      onWrong("Wrong. And no, I’m not telling you which one was right 😌");
+    }
+  }
+
+  function onCorrect(){
+    state.score += SCORE_PER_CORRECT;
+    state.answeredTotal += 1;
+    correctSfx();
+    showToast("+10. Rare competence detected.");
+
+    // move on
+    state.qIndex += 1;
+    setScore();
+    setProgress();
+
+    setTimeout(()=>{
+      if(!state.gameOver) nextQuestion();
+    }, 520);
+  }
+
+  function onWrong(msg){
+    state.lives -= 1;
+    state.answeredTotal += 1;
+    wrongSfx();
+    showToast(msg, 2200);
+
+    setLives();
+    setProgress();
+
+    if(state.lives <= 0){
+      stopTimer();
+      gameOver();
+      return;
+    }
+
+    // continue to next question (still advances)
+    state.qIndex += 1;
+
+    setTimeout(()=>{
+      if(!state.gameOver) nextQuestion();
+    }, 700);
+  }
+
+  function onRoundComplete(){
+    // reset lives next round
+    const topic = ROUND_TOPICS[state.round-1] || `Round ${state.round}`;
+    openModal(
+      `Round ${state.round} complete 🎉`,
+      `
+        <p><b>${escapeHtml(topic)}</b> cleared.</p>
+        <p>Score so far: <b style="color:var(--ink)">${state.score}</b>.</p>
+        <ul>
+          <li>Lives reset each round (because life isn’t fair).</li>
+          <li>Lifelines do <b>not</b> reset (because the game is mean).</li>
+        </ul>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="primary" id="nextRoundBtn">Next round</button>
+          <button class="ghost" id="stayBtn">Stay here (admire UI)</button>
+        </div>
+      `
+    );
+
+    setTimeout(()=>{
+      const nextRoundBtn = document.getElementById("nextRoundBtn");
+      const stayBtn = document.getElementById("stayBtn");
+      if(nextRoundBtn){
+        nextRoundBtn.addEventListener("click", ()=>{
+          clickSfx();
+          closeModalFn();
+          advanceRound();
+        });
+      }
+      if(stayBtn){
+        stayBtn.addEventListener("click", ()=>{
+          clickSfx();
+          closeModalFn();
+        });
+      }
+    }, 0);
+  }
+
+  function advanceRound(){
+    state.round += 1;
+    if(state.round > ROUNDS){
+      winGame();
+      return;
+    }
+    state.qIndex = 0;
+    state.lives = LIVES_PER_ROUND;
+    buildRoundDeck();
+    setRoundHeader();
+    setLives();
+    setProgress();
+    nextQuestion();
+  }
+
+  function winGame(){
+    state.gameOver = true;
+    stopTimer();
+    lockChoices(true);
+    pauseBtn.disabled = true;
+
+    correctSfx();
+    setTimeout(()=> correctSfx(), 120);
+
+    openModal(
+      "You beat the game 👑",
+      `
+        <p>Not only did you survive <b>${TOTAL_Q}</b> questions… you did it with style.</p>
+        <p><b>Final score:</b> <span style="color:var(--ink); font-weight:900;">${state.score}</span></p>
+        <p class="tiny">You are officially a <b>conditionalirie</b>. Try saying that without laughing.</p>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="primary" id="saveScoreBtn">Save score to leaderboard</button>
+          <button class="ghost" id="restartFromWinBtn">Play again</button>
+        </div>
+      `
+    );
+
+    setTimeout(()=>{
+      document.getElementById("saveScoreBtn")?.addEventListener("click", ()=>{
+        clickSfx();
+        saveScoreFlow();
+      });
+      document.getElementById("restartFromWinBtn")?.addEventListener("click", ()=>{
+        clickSfx();
+        closeModalFn();
+        resetGame(true);
+      });
+    }, 0);
+
+    maybeUpdateBest();
+  }
+
+  function gameOver(){
+    state.gameOver = true;
+    lockChoices(true);
+    pauseBtn.disabled = true;
+    showToast("Game over. The grammar gods demand a rematch.", 2500);
+
+    openModal(
+      "Game over 💀",
+      `
+        <p>You ran out of lives this round.</p>
+        <p><b>Score:</b> <span style="color:var(--ink); font-weight:900;">${state.score}</span></p>
+        <p class="tiny">No shame. C1 grammar bites.</p>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="primary" id="saveScoreBtn2">Save score</button>
+          <button class="ghost" id="retryBtn">Restart</button>
+        </div>
+      `
+    );
+
+    setTimeout(()=>{
+      document.getElementById("saveScoreBtn2")?.addEventListener("click", ()=>{
+        clickSfx();
+        saveScoreFlow();
+      });
+      document.getElementById("retryBtn")?.addEventListener("click", ()=>{
+        clickSfx();
+        closeModalFn();
+        resetGame(true);
+      });
+    }, 0);
+
+    maybeUpdateBest();
+  }
+
+  /***********************
+   * LIFELINES
+   ***********************/
+  function useLifeline(name){
+    if(state.lifelinesUsed.has(name)) return false;
+    if(state.lifelineUsedThisQ) return false;
+    state.lifelinesUsed.add(name);
+    state.lifelineUsedThisQ = true;
+    lifelineSfx();
+    setLifelineButtons();
+    return true;
+  }
+
+  life5050.addEventListener("click", ()=>{
+    if(state.paused || state.gameOver) return;
+    ensureAudio();
+    clickSfx();
+    if(!useLifeline("5050")) return;
+
+    // remove 2 wrong options
+    const buttons = [...choicesBox.querySelectorAll("button")];
+    const wrong = buttons.filter(b=> b.dataset.correct !== "1");
+    const toDisable = shuffle(wrong).slice(0,2);
+    toDisable.forEach(b=>{
+      b.disabled = true;
+      b.style.opacity = 0.28;
+      b.style.filter = "grayscale(1)";
+    });
+    showToast("50:50 used. Two wrong options vanished. Like your confidence.");
+  });
+
+  lifeSwap.addEventListener("click", ()=>{
+    if(state.paused || state.gameOver) return;
+    ensureAudio();
+    clickSfx();
+    if(!useLifeline("swap")) return;
+
+    // swap with another question in same round (unused)
+    // We simply pick another index within round that isn't current index and swap content.
+    const deck = state.roundDeck;
+    if(!deck || deck.length < 2){
+      showToast("No swap available (somehow).");
+      return;
+    }
+    const currentIdx = state.qIndex;
+    const choices = deck.map((_,i)=>i).filter(i=> i !== currentIdx);
+    const swapIdx = pick(choices);
+    [deck[currentIdx], deck[swapIdx]] = [deck[swapIdx], deck[currentIdx]];
+
+    showToast("Question swapped. Fresh pain delivered.");
+    // rerender current question & reset timer
+    stopTimer();
+    nextQuestion();
+  });
+
+  lifePublic.addEventListener("click", ()=>{
+    if(state.paused || state.gameOver) return;
+    ensureAudio();
+    clickSfx();
+    if(!useLifeline("public")) return;
+
+    const buttons = [...choicesBox.querySelectorAll("button")].filter(b=> !b.disabled);
+    const correctBtn = buttons.find(b=> b.dataset.correct === "1") || buttons[0];
+    const letters = buttons.map(b=> b.dataset.letter);
+
+    // public is "usually smart": 65% chance correct is top, else second
+    const smart = Math.random() < 0.82;
+    let weights = {};
+    letters.forEach(L=> weights[L]= 0.05);
+
+    // base distribution
+    const remainingLetters = letters.filter(L=> L !== correctBtn.dataset.letter);
+    if(smart){
+      weights[correctBtn.dataset.letter] = 0.62 + Math.random()*0.12; // 62-74
+      // split rest
+      const rest = 1 - weights[correctBtn.dataset.letter];
+      const parts = shuffle(remainingLetters).map(()=> Math.random());
+      const sum = parts.reduce((a,b)=>a+b,0) || 1;
+      remainingLetters.forEach((L, i)=>{
+        weights[L] = rest * (parts[i]/sum);
+      });
+    }else{
+      // public flops: a wrong one leads
+      const lead = pick(remainingLetters);
+      weights[lead] = 0.55 + Math.random()*0.10;
+      const rest = 1 - weights[lead];
+      const others = letters.filter(L=> L !== lead);
+      const parts = shuffle(others).map(()=> Math.random());
+      const sum = parts.reduce((a,b)=>a+b,0) || 1;
+      others.forEach((L, i)=> weights[L] = rest * (parts[i]/sum));
+    }
+
+    // normalize & percent
+    let total = Object.values(weights).reduce((a,b)=>a+b,0) || 1;
+    Object.keys(weights).forEach(k=> weights[k] = weights[k]/total);
+
+    const pollHtml = `
+      <p class="tiny">Public poll results (simulated). If you trust them blindly, that’s on you.</p>
+      <div class="poll" id="pollBox">
+        ${letters.map(L=> `
+          <div class="pollRow">
+            <div class="letter">${L}</div>
+            <div class="meter"><i style="width:${Math.round(weights[L]*100)}%"></i></div>
+            <div style="text-align:right; font-weight:900;">${Math.round(weights[L]*100)}%</div>
+          </div>
+        `).join("")}
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="ghost" id="closePollBtn">Close</button>
+      </div>
+    `;
+    openModal("Ask the public 👥", pollHtml);
+    setTimeout(()=>{
+      document.getElementById("closePollBtn")?.addEventListener("click", ()=>{
+        clickSfx();
+        closeModalFn();
+      });
+    }, 0);
+
+    showToast("Public consulted. Democracy has spoken.");
+  });
+
+  lifeFriend.addEventListener("click", ()=>{
+    if(state.paused || state.gameOver) return;
+    ensureAudio();
+    clickSfx();
+    if(!useLifeline("friend")) return;
+
+    const friendNames = ["Maya","Chris","Nico","Sofia","Jamal","Aisha","Hannah","Diego","Leah","Omar","Yuki","Priya"];
+    const friend = pick(friendNames);
+
+    const buttons = [...choicesBox.querySelectorAll("button")].filter(b=> !b.disabled);
+    const correctBtn = buttons.find(b=> b.dataset.correct === "1") || buttons[0];
+
+    const willBeRight = Math.random() < 0.70;
+    let suggested = correctBtn;
+    if(!willBeRight){
+      const wrong = buttons.filter(b=> b.dataset.correct !== "1");
+      if(wrong.length) suggested = pick(wrong);
+    }
+
+    const confidenceLines = willBeRight
+      ? ["I’m pretty sure.", "Yeah, that’s the one.", "I’d bet my lunch on it.", "Feels right to me."]
+      : ["I’m 100% sure. Like… spiritually sure.", "Trust me.", "I’d stake my reputation on it.", "Zero doubts."]
+
+    openModal(
+      `Call a friend 📞`,
+      `
+        <p><b>${friend}:</b> “Okay, read it again…”</p>
+        <p><b>${friend}:</b> “I think it’s <b>${suggested.dataset.letter}</b>. ${pick(confidenceLines)}”</p>
+        <p class="tiny">Friend accuracy: 70% correct • 30% confidently wrong.</p>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="ghost" id="closeCallBtn">Close</button>
+        </div>
+      `
+    );
+    setTimeout(()=>{
+      document.getElementById("closeCallBtn")?.addEventListener("click", ()=>{
+        clickSfx();
+        closeModalFn();
+      });
+    }, 0);
+
+    showToast("Friend called. Friendship: updated. Anxiety: unchanged.");
+  });
+
+  /***********************
+   * INSTRUCTIONS
+   ***********************/
+  const instructionsHtml = `
+    <p>Welcome to <b>Who wants to be a conditionalirie?</b></p>
+    <ul>
+      <li><b>12 rounds</b> × <b>10 questions</b> (all unique) = <b>120 total</b>.</li>
+      <li><b>2 lives per round</b> (reset every round).</li>
+      <li><b>+10 points</b> per correct answer.</li>
+      <li><b>60 seconds</b> per question.</li>
+      <li>Wrong answers do <b>not</b> reveal the correct one.</li>
+      <li><b>Lifelines:</b> 50:50, Change question, Ask the public, Call a friend — <b>each usable once total</b>.</li>
+      <li>Lifelines <b>don’t stack</b> on the same question (use one, the rest lock for that question).</li>
+      <li><span class="kbd">Space</span> toggles pause once the game starts.</li>
+    </ul>
+    <p class="tiny">Tip: the “public” is usually smart… until it isn’t.</p>
+  `;
+
+  howBtn.addEventListener("click", ()=>{
+    ensureAudio();
+    clickSfx();
+    openModal("Instructions", instructionsHtml);
+  });
+
+  /***********************
+   * START / RESTART
+   ***********************/
+  function resetGame(keepMusic=false){
+    state.started = false;
+    state.paused = false;
+    state.gameOver = false;
+
+    state.round = 1;
+    state.qIndex = 0;
+    state.score = 0;
+    state.lives = LIVES_PER_ROUND;
+    state.answeredTotal = 0;
+    state.current = null;
+
+    state.lifelinesUsed = new Set();
+    state.lifelineUsedThisQ = false;
+
+    stopTimer();
+    if(!keepMusic) stopMusic();
+
+    setRoundHeader();
+    setScore();
+    setProgress();
+    setLives();
+    setTimerUI();
+    setStartPauseButtons();
+    setLifelineButtons();
+
+    qText.innerHTML = `Click <b>Start</b> to begin. The “public” is unusually literate today.`;
+    qMeta.textContent = "";
+    choicesBox.innerHTML = "";
+  }
+
+  function startGame(){
+    ensureAudio();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+
+    if(!musicOn) startMusic();
+
+    state.started = true;
+    state.gameOver = false;
+    state.paused = false;
+    state.round = 1;
+    state.qIndex = 0;
+    state.lives = LIVES_PER_ROUND;
+    state.score = 0;
+    state.answeredTotal = 0;
+
+    state.lifelinesUsed = new Set();
+    state.lifelineUsedThisQ = false;
+
+    buildRoundDeck();
+    setRoundHeader();
+    setScore();
+    setProgress();
+    setLives();
+    setStartPauseButtons();
+    setLifelineButtons();
+
+    showToast("Game started. May your conditionals be consistent.");
+    // show instructions once at start
+    openModal("Instructions", instructionsHtml);
+
+    nextQuestion();
+  }
+
+  startBtn.addEventListener("click", ()=>{
+    ensureAudio();
+    clickSfx();
+    if(!state.started) startGame();
+  });
+
+  pauseBtn.addEventListener("click", togglePause);
+
+  restartBtn.addEventListener("click", ()=>{
+    ensureAudio();
+    clickSfx();
+    resetGame(true);
+    // allow immediate restart
+    startBtn.disabled = false;
+    pauseBtn.disabled = true;
+    showToast("Restarted. Same game, new suffering.");
+  });
+
+  /***********************
+   * SAVE SCORE FLOW
+   ***********************/
+  function maybeUpdateBest(){
+    const best = loadBest();
+    if(state.score > best){
+      saveBest(state.score);
+      bestScoreEl.textContent = state.score;
+    }
+  }
+
+  function saveScoreFlow(){
+    const name = prompt("Name for the leaderboard? (max 16 chars)", "Rod") || "";
+    const clean = name.trim().slice(0,16) || "Anonymous";
+    const row = { name: clean, score: state.score, date: fmtDate(new Date()) };
+
+    const rows = loadBoard();
+    rows.push(row);
+    rows.sort((a,b)=> b.score - a.score);
+    saveBoard(rows.slice(0,10));
+    renderBoard();
+
+    maybeUpdateBest();
+    showToast("Score saved. Local glory achieved.");
+  }
+
+  /***********************
+   * INIT
+   ***********************/
+  function init(){
+    bestScoreEl.textContent = loadBest();
+    renderBoard();
+    resetGame(true);
+
+    // show a tiny intro toast
+    setTimeout(()=> showToast("Tip: Hit Start to enable audio (browser rules).", 2400), 700);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
